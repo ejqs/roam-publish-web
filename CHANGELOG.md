@@ -6,7 +6,7 @@ for the people who use the site. Add a bullet with each pull request that change
 tests, refactors and internal tooling. Start each bullet with its kind: **Breaking:**, **New:**, **Improved:** or
 **Fixed:**.
 
-## 0.30.0 (2026-11-20)
+## 0.30.0 (2026-12-01)
 
 ### Site
 - New: **Tutorials** at roam.pub/tutorials: a short video and the steps for each main feature, from setting up to
