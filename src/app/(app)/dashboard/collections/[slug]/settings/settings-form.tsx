@@ -6,13 +6,14 @@ import { toast } from "sonner";
 import { accessToSave, ContainerAccessFields, type ContainerAccess } from "@/components/manage/container-access-fields";
 import { ContainerPdfFields } from "@/components/manage/pdf-fields";
 import { ContainerViewsFields } from "@/components/manage/views-fields";
+import { ContainerWidthField } from "@/components/manage/width-fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { Access, ViewsMode } from "@/db/schema";
+import type { Access, PageWidth, ViewsMode } from "@/db/schema";
 import { saveCollectionBlocked } from "@/lib/control-rules";
 import { ENCRYPT_PASSWORD_MIN } from "@/lib/encryption-rules";
 import type { PdfStyle } from "@/lib/pdf";
@@ -33,6 +34,7 @@ type Initial = {
   showViewCountries: boolean;
   pdfDownload: boolean;
   pdfStyle: PdfStyle;
+  pageWidth: PageWidth;
   indexable: boolean;
   searchListed: boolean;
   featured: boolean;
@@ -173,6 +175,8 @@ export function CollectionSettingsForm({
             style={s.pdfStyle}
             onChange={(v) => setS((p) => ({ ...p, pdfDownload: v.enabled, pdfStyle: v.style }))}
           />
+          <FieldSeparator />
+          <ContainerWidthField kind="collection" value={s.pageWidth} onChange={set("pageWidth")} />
           <FieldSeparator />
           <Toggle
             id="c-indexable"

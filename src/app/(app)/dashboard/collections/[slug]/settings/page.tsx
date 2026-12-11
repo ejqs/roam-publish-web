@@ -64,6 +64,7 @@ export default async function CollectionSettingsPage(props: PageProps<"/dashboar
             showViewCountries: c.showViewCountries,
             pdfDownload: c.pdfDownload,
             pdfStyle: pdfStyleOf(c.pdfStyle),
+            pageWidth: c.pageWidth,
             indexable: c.indexable,
             searchListed: c.searchListed,
             featured: c.featured,

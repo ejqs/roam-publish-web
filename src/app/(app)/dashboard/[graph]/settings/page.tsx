@@ -54,6 +54,7 @@ export default async function GraphSettingsPage(props: PageProps<"/dashboard/[gr
             showViewCountries: g.showViewCountries,
             pdfDownload: g.pdfDownload,
             pdfStyle: pdfStyleOf(g.pdfStyle),
+            pageWidth: g.pageWidth,
             showOwner: g.showOwner,
             showVisibility: g.showVisibility,
             rss: g.rss,

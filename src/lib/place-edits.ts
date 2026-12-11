@@ -12,6 +12,7 @@ import {
   PLACE_ACCESS,
   PLACE_PDF,
   PLACE_VIEWS,
+  PLACE_WIDTH,
   publication,
   SHOW_AUTHOR,
 } from "@/db/schema";
@@ -66,6 +67,7 @@ export const PlaceInput = z.object({
   views: z.enum(PLACE_VIEWS).optional(),
   showViewCountries: z.enum(SHOW_AUTHOR).optional(),
   pdfDownload: z.enum(PLACE_PDF).optional(),
+  pageWidth: z.enum(PLACE_WIDTH).optional(),
   /** A new password for this page only. */
   password: Password.optional(),
   /** Drop this page's own password, so password access falls back to its graph's or collection's. */
@@ -194,6 +196,7 @@ export async function updateGraphPlaceAs(uid: string, publicationId: string,
           ...(input.views && { views: input.views }),
           ...(input.showViewCountries && { showViewCountries: input.showViewCountries }),
           ...(input.pdfDownload && { pdfDownload: input.pdfDownload }),
+          ...(input.pageWidth && { pageWidth: input.pageWidth }),
           ...(input.inGraph !== undefined && { inGraph: input.inGraph }),
           ...passwordUpdate(input, pub),
         })
@@ -267,6 +270,7 @@ export async function updateEntryAs(uid: string, entryId: string,
           ...(input.views && { views: input.views }),
           ...(input.showViewCountries && { showViewCountries: input.showViewCountries }),
           ...(input.pdfDownload && { pdfDownload: input.pdfDownload }),
+          ...(input.pageWidth && { pageWidth: input.pageWidth }),
           ...(input.listing && { listing: input.listing }),
           ...passwordUpdate(input, entry),
         })

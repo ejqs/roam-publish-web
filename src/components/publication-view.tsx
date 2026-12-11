@@ -17,7 +17,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { UpvoteButton } from "@/components/upvote-button";
 import { ViewBeacon } from "@/components/view-beacon";
 import { PasswordViewsWarning, ViewCount } from "@/components/view-count";
-import type { publication } from "@/db/schema";
+import type { PageWidth, publication } from "@/db/schema";
+import { PAGE_WIDTH_CLASSES } from "@/lib/page-width";
+import { cn } from "cn";
 import type { SealedPage } from "@/lib/reader-crypto";
 import type { Lock } from "@/lib/gates";
 import type { ManageData } from "@/lib/manage-data";
@@ -48,6 +50,7 @@ export function PublicationView({
   sealed,
   tagBase,
   pdf,
+  width = "standard",
 }: {
   pub: typeof publication.$inferSelect;
   /** This page's own address, for leaving a zoomed-in view. */
@@ -82,6 +85,8 @@ export function PublicationView({
   tagBase?: TagBase;
   /** Download PDF, when this place offers it (lib/pdf.ts). */
   pdf?: PdfOffer;
+  /** How wide the text runs here (lib/page-width.ts). */
+  width?: PageWidth;
 }) {
   const bodyProps: BodyProps = { kind: pub.kind, title: pub.title, tags: pub.tags, path, zoom, crumbs, byline, privacy };
   return (
@@ -102,7 +107,7 @@ export function PublicationView({
             <ReportAbuseButton target={report} />
             <ThemeToggle size="icon-sm" className="text-muted-foreground" />
           </PageBar>
-          <article data-pdf-article={pdf ? "" : undefined} className="relative mx-auto w-full max-w-[700px] px-4 pt-6 pb-16 text-[16px]">
+          <article data-pdf-article={pdf ? "" : undefined} className={cn("relative mx-auto w-full px-4 pt-6 pb-16 text-[16px]", PAGE_WIDTH_CLASSES[width])}>
             {pdf && <PdfMasthead offer={pdf} />}
             {sealed ? (
               <EncryptedBody {...sealed} body={bodyProps} links={[...links]} tagBase={tagBase} />

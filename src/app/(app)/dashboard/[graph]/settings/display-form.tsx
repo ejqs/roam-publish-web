@@ -4,18 +4,19 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ContainerPdfFields } from "@/components/manage/pdf-fields";
 import { ContainerViewsFields } from "@/components/manage/views-fields";
+import { ContainerWidthField } from "@/components/manage/width-fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, Field } from "@/components/ui/field";
-import type { ViewsMode } from "@/db/schema";
+import type { PageWidth, ViewsMode } from "@/db/schema";
 import type { PdfStyle } from "@/lib/pdf";
 import { changed, useUnsavedChanges } from "@/lib/unsaved-changes";
 import { type GraphDisplay, updateGraphDisplay } from "@/server/actions/dashboard";
 import { SettingSwitch } from "./settings-form";
 
 /**
- * How the graph's pages look and where new ones land: bylines, view counts, PDF download,
+ * How the graph's pages look and where new ones land: bylines, view counts, PDF download, page width,
  * breadcrumbs, the RSS feed and default collections. Who can see them is on the Sharing tab.
  */
 export function GraphDisplayForm({
@@ -31,11 +32,12 @@ export function GraphDisplayForm({
   /** The feed lists the front page, so it needs one anyone can open. */
   frontPage: boolean;
   indexOpen: boolean;
-  initial: Omit<GraphDisplay, "views" | "pdfDownload" | "pdfStyle" | "showVisibility"> & {
+  initial: Omit<GraphDisplay, "views" | "pdfDownload" | "pdfStyle" | "showVisibility" | "pageWidth"> & {
     views: ViewsMode;
     pdfDownload: boolean;
     pdfStyle: PdfStyle;
     showVisibility: boolean;
+    pageWidth: PageWidth;
   };
   /** Collections the owner belongs to. */
   collections: { id: string; name: string }[];
@@ -62,7 +64,7 @@ export function GraphDisplayForm({
     <Card>
       <CardHeader>
         <CardTitle>Display</CardTitle>
-        <CardDescription>How pages look to readers. Pages can override bylines, view counts and PDF download.</CardDescription>
+        <CardDescription>How pages look to readers. Pages can override bylines, view counts, PDF download and page width.</CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>
@@ -87,6 +89,8 @@ export function GraphDisplayForm({
             style={s.pdfStyle}
             onChange={(v) => setS((cur) => ({ ...cur, pdfDownload: v.enabled, pdfStyle: v.style }))}
           />
+          <FieldSeparator />
+          <ContainerWidthField kind="graph" value={s.pageWidth} onChange={set("pageWidth")} />
           <FieldSeparator />
           <SettingSwitch
             id="showOwner"

@@ -6,6 +6,13 @@ for the people who use the site. Add a bullet with each pull request that change
 tests, refactors and internal tooling. Start each bullet with its kind: **Breaking:**, **New:**, **Improved:** or
 **Fixed:**.
 
+## 0.31.0 (2026-12-11)
+
+### Published pages
+- New: **Page width.** Choose Standard, Wide or Full for a page's text, so code blocks and tables get more room. Set
+  it per page in its Display settings, or for all pages in a graph's or collection's Display settings. Pages keep
+  today's width until you change it.
+
 ## 0.30.0 (2026-12-01)
 
 ### Site
