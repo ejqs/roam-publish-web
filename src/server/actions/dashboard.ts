@@ -6,7 +6,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
-import { ACCESS, collectionEntry, graph, graphDefaultCollection, moderationAction, profile, publication, usernameAlias, VIEWS_MODE } from "@/db/schema";
+import { ACCESS, collectionEntry, graph, graphDefaultCollection, moderationAction, PAGE_WIDTHS, profile, publication, usernameAlias, VIEWS_MODE } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { logChange, logChanges } from "@/lib/changelog";
 import { DISCOVER_TAG } from "@/lib/discover";
@@ -367,6 +367,8 @@ const GraphDisplay = z.object({
   /** Download PDF on the graph's pages, unless a page overrides it (lib/pdf.ts). */
   pdfDownload: z.boolean().optional(),
   pdfStyle: PdfStyleInput.optional(),
+  /** How wide its pages run, unless a page sets its own (lib/page-width.ts). */
+  pageWidth: z.enum(PAGE_WIDTHS).optional(),
   showOwner: z.boolean(),
   showVisibility: z.boolean().optional(),
   rss: z.boolean(),
@@ -377,7 +379,7 @@ const GraphDisplay = z.object({
 export type GraphDisplay = z.input<typeof GraphDisplay>;
 
 /**
- * How the graph's pages look and where new ones go: bylines, view counts, PDF download, breadcrumbs,
+ * How the graph's pages look and where new ones go: bylines, view counts, PDF download, page width, breadcrumbs,
  * the Public and Discover chips, the RSS feed and default collections. None of it changes who can see a page. Owner only.
  */
 export async function updateGraphDisplay(graphId: string, input: GraphDisplay): Promise<FormState> {

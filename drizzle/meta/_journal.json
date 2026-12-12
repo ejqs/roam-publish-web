@@ -365,6 +365,13 @@
       "when": 1794404323486,
       "tag": "0051_publication_content_state",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796970780096,
+      "tag": "0052_page_width",
+      "breakpoints": true
     }
   ]
 }

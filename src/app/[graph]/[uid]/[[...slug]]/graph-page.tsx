@@ -28,6 +28,7 @@ import { cardVersion, previewMetadata } from "@/lib/link-preview";
 import { manageDataFor } from "@/lib/manage-data";
 import { cardFor, linkCardPath, pageCardPath } from "@/lib/og/card";
 import { livePublication } from "@/lib/moderation";
+import { pageWidthOf } from "@/lib/page-width";
 import { pdfOffer } from "@/lib/pdf";
 import { publicProfile } from "@/lib/profiles";
 import { placePath, publicationPath } from "@/lib/publications";
@@ -229,6 +230,7 @@ export async function GraphPage({ data, slug, zoom }: { data: GraphPlace; slug: 
       manage={manage}
       afterUnpublish="/dashboard"
       pdf={pdfOffer(g, pub, { path, source: unnamed ? "" : g.name, access, updatedAt: pub.updatedAt, author: byline?.label })}
+      width={pageWidthOf(g, pub)}
     />
   );
 }

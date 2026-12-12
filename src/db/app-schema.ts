@@ -39,6 +39,12 @@ export type PlaceViews = (typeof PLACE_VIEWS)[number];
 /** A page's own PDF download setting; "inherit" uses its graph's or collection's (lib/pdf.ts). */
 export const PLACE_PDF = ["inherit", "on", "off"] as const;
 export type PlacePdf = (typeof PLACE_PDF)[number];
+/** How wide a page's text runs: today's reading column, wider, or the whole window (lib/page-width.ts). */
+export const PAGE_WIDTHS = ["standard", "wide", "full"] as const;
+export type PageWidth = (typeof PAGE_WIDTHS)[number];
+/** A page's own width; "inherit" uses its graph's or collection's. */
+export const PLACE_WIDTH = ["inherit", ...PAGE_WIDTHS] as const;
+export type PlaceWidth = (typeof PLACE_WIDTH)[number];
 /**
  * How a graph's or collection's front page lays out its pages: folder tiles above page cards
  * ("shelves"), a folder tree beside them ("explorer"), or the plain table ("list").
@@ -89,6 +95,8 @@ export const graph = pgTable("graph", {
   pdfDownload: boolean("pdf_download").notNull().default(false),
   /** How downloaded PDFs of its pages look; null uses the defaults (lib/pdf.ts PDF_STYLE_DEFAULTS). */
   pdfStyle: jsonb("pdf_style").$type<PdfStyle>(),
+  /** How wide its pages' text runs, unless a page sets its own (lib/page-width.ts). */
+  pageWidth: text("page_width", { enum: PAGE_WIDTHS }).notNull().default("standard"),
   /** New pages from the extension are shown in the graph; off means they only join default collections. */
   newPagesInGraph: boolean("new_pages_in_graph").notNull().default(true),
   /** New pages that end up password-protected here are encrypted when published (lib/encryption.ts). */
@@ -254,6 +262,7 @@ export const publication = pgTable(
     views: text("views", { enum: PLACE_VIEWS }).notNull().default("inherit"),
     showViewCountries: text("show_view_countries", { enum: SHOW_AUTHOR }).notNull().default("inherit"),
     pdfDownload: text("pdf_download", { enum: PLACE_PDF }).notNull().default("inherit"),
+    pageWidth: text("page_width", { enum: PLACE_WIDTH }).notNull().default("inherit"),
     /**
      * The page's tags: `#tags` and `Tags::` values from the tree, plus `tagsAdded`, minus `tagsHidden`
      * (lib/tags.ts). Recomputed on every write of `tree` or of those two.
@@ -494,6 +503,8 @@ export const collection = pgTable("collection", {
   pdfDownload: boolean("pdf_download").notNull().default(false),
   /** How downloaded PDFs of its pages look; null uses the defaults (lib/pdf.ts PDF_STYLE_DEFAULTS). */
   pdfStyle: jsonb("pdf_style").$type<PdfStyle>(),
+  /** How wide its pages' text runs, unless a page sets its own (lib/page-width.ts). */
+  pageWidth: text("page_width", { enum: PAGE_WIDTHS }).notNull().default("standard"),
   /** Lets search engines index the front page and its open, listed pages. */
   indexable: boolean("indexable").notNull().default(true),
   /** Listed pages show up in roam.pub site search; pages on Discover always do. */
@@ -579,6 +590,7 @@ export const collectionEntry = pgTable(
     views: text("views", { enum: PLACE_VIEWS }).notNull().default("inherit"),
     showViewCountries: text("show_view_countries", { enum: SHOW_AUTHOR }).notNull().default("inherit"),
     pdfDownload: text("pdf_download", { enum: PLACE_PDF }).notNull().default("inherit"),
+    pageWidth: text("page_width", { enum: PLACE_WIDTH }).notNull().default("inherit"),
     addedBy: text("added_by").references(() => user.id, { onDelete: "set null" }),
     position: integer("position").notNull().default(0),
     /** Its folder on the collection's front page; null shows it loose. */

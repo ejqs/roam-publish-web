@@ -21,7 +21,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { type Segment, SegmentedControl } from "@/components/ui/segmented-control";
-import type { PlacePdf, PlaceViews, Access as ReadAccess, ShowAuthor } from "@/db/schema";
+import { PAGE_WIDTHS, type PlacePdf, type PlaceViews, type PlaceWidth, type Access as ReadAccess, type ShowAuthor } from "@/db/schema";
+import { PAGE_WIDTH_DESCRIPTIONS, PAGE_WIDTH_LABELS, pageWidthOf } from "@/lib/page-width";
 import type { ManageData } from "@/lib/manage-data";
 import { offersPdf } from "@/lib/pdf";
 import { showsViewCountries, viewsMode } from "@/lib/views";
@@ -66,6 +67,7 @@ type PlaceInput = {
   views?: PlaceViews;
   showViewCountries?: ShowAuthor;
   pdfDownload?: PlacePdf;
+  pageWidth?: PlaceWidth;
 };
 
 const NOT_ON_DISCOVER = "Discover is only for pages anyone can read.";
@@ -96,6 +98,7 @@ export function usePlaceSettings({ target, access, discoverBlocked, place, searc
     views: place.state.views,
     showViewCountries: place.state.showViewCountries,
     pdfDownload: place.state.pdfDownload,
+    pageWidth: place.state.pageWidth,
   });
   const [pending, start] = useTransition();
   const passwordPrompt = usePasswordPrompt();
@@ -115,6 +118,7 @@ export function usePlaceSettings({ target, access, discoverBlocked, place, searc
   const countries = showsViewCountries(container, { showViewCountries: optimistic.showViewCountries });
   const byline = optimistic.showAuthor === "inherit" ? container.showAuthors : optimistic.showAuthor === "show";
   const pdf = offersPdf(container, { pdfDownload: optimistic.pdfDownload });
+  const width = pageWidthOf(container, { pageWidth: optimistic.pageWidth });
 
   function done(res: { ok: boolean; message: string } | null | undefined) {
     if (res && !res.ok) toast.error(res.message);
@@ -152,6 +156,7 @@ export function usePlaceSettings({ target, access, discoverBlocked, place, searc
         ...(next.views && { views: next.views }),
         ...(next.showViewCountries && { showViewCountries: next.showViewCountries }),
         ...(next.pdfDownload && { pdfDownload: next.pdfDownload }),
+        ...(next.pageWidth && { pageWidth: next.pageWidth }),
       }));
       const res = await passwordPrompt.run((currentPassword) =>
         target.kind === "graph"
@@ -249,6 +254,7 @@ export function usePlaceSettings({ target, access, discoverBlocked, place, searc
     countries,
     byline,
     pdf,
+    width,
     optimistic,
     encrypted,
     passwordPrompt: passwordPrompt.element,
@@ -263,13 +269,14 @@ export function usePlaceSettings({ target, access, discoverBlocked, place, searc
 
 export type PlaceSettings = ReturnType<typeof usePlaceSettings>;
 
-/** "Byline hidden · View count: everyone · Countries shown · PDF off", for the collapsed Display row. */
+/** "Byline hidden · View count: everyone · Countries shown · PDF off · Width: Wide", for the collapsed Display row. */
 export function displaySummary(s: PlaceSettings) {
   return [
     `Byline ${s.byline ? "shown" : "hidden"}`,
     s.read !== "members" && `View count: ${VIEWS_LABELS[s.views].toLowerCase()}`,
     s.read !== "members" && s.views === "show" && `Countries ${s.countries ? "shown" : "hidden"}`,
     `PDF ${s.pdf ? "on" : "off"}`,
+    s.width !== "standard" && `Width: ${PAGE_WIDTH_LABELS[s.width]}`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -461,7 +468,7 @@ function SetPasswordForm({
   );
 }
 
-/** Byline, view count, reader countries and PDF download, each following the graph or collection unless set here. */
+/** Byline, view count, reader countries, PDF download and page width, each following the graph or collection unless set here. */
 export function DisplayFields({ s }: { s: PlaceSettings }) {
   const id = useId();
   const { container, optimistic } = s;
@@ -483,6 +490,10 @@ export function DisplayFields({ s }: { s: PlaceSettings }) {
     { value: "inherit", label: `Inherit (${container.pdfDownload ? "On" : "Off"})`, description: uses },
     { value: "on", label: "On", description: "Readers can download this page as a PDF." },
     { value: "off", label: "Off", description: "No Download PDF button on this page." },
+  ];
+  const widthOptions: (Segment<PlaceWidth> & { description: string })[] = [
+    { value: "inherit", label: `Inherit (${PAGE_WIDTH_LABELS[container.pageWidth]})`, description: uses },
+    ...PAGE_WIDTHS.map((w) => ({ value: w, label: PAGE_WIDTH_LABELS[w], description: PAGE_WIDTH_DESCRIPTIONS[w] })),
   ];
   const describe = <T extends string>(opts: { value: T; description?: string }[], v: T) =>
     opts.find((o) => o.value === v)?.description;
@@ -540,6 +551,15 @@ export function DisplayFields({ s }: { s: PlaceSettings }) {
           value={optimistic.pdfDownload}
           options={pdfOptions}
           onChange={(v) => s.save({ pdfDownload: v })}
+          disabled={s.pending}
+        />
+      </Setting>
+      <Setting id={`${id}-width`} label="Page width" description={describe(widthOptions, optimistic.pageWidth)}>
+        <SegmentedControl
+          aria-labelledby={`${id}-width`}
+          value={optimistic.pageWidth}
+          options={widthOptions}
+          onChange={(v) => s.save({ pageWidth: v })}
           disabled={s.pending}
         />
       </Setting>

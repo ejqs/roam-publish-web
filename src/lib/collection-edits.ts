@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { ACCESS, collection, collectionEntry, VIEWS_MODE } from "@/db/schema";
+import { ACCESS, collection, collectionEntry, PAGE_WIDTHS, VIEWS_MODE } from "@/db/schema";
 import { CollectionName } from "@/lib/collections";
 import { PdfStyleInput } from "@/lib/pdf";
 import { Description } from "@/lib/descriptions";
@@ -41,6 +41,8 @@ export const CollectionSettingsInput = z.object({
   /** Download PDF on pages here, unless a page overrides it (lib/pdf.ts). */
   pdfDownload: z.boolean().optional(),
   pdfStyle: PdfStyleInput.optional(),
+  /** How wide its pages run, unless a page sets its own (lib/page-width.ts). */
+  pageWidth: z.enum(PAGE_WIDTHS).optional(),
   indexable: z.boolean(),
   searchListed: z.boolean(),
   featured: z.boolean(),
@@ -113,6 +115,7 @@ export async function updateCollectionAs(uid: string, collectionId: string, inpu
       showViewCountries: s.showViewCountries,
       ...(s.pdfDownload !== undefined && { pdfDownload: s.pdfDownload }),
       ...(s.pdfStyle && { pdfStyle: s.pdfStyle }),
+      ...(s.pageWidth && { pageWidth: s.pageWidth }),
       indexable: s.indexable,
       encryptNewPages,
       ...(s.pagesLeaveGraph !== undefined && { pagesLeaveGraph: s.pagesLeaveGraph }),

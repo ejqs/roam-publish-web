@@ -40,6 +40,7 @@ import { liveGraph } from "@/lib/moderation";
 import { collectionPath, entryPath, entryPlacePath, zoomParam } from "@/lib/publications";
 import { collectionTagPath, RELATED_LIMIT } from "@/lib/tag-paths";
 import { plainText, slugify } from "@/lib/slug";
+import { pageWidthOf } from "@/lib/page-width";
 import { pdfOffer } from "@/lib/pdf";
 import { bylineFor, viewerId } from "@/lib/viewer";
 import { loadViewFooter } from "@/lib/views-data";
@@ -421,6 +422,7 @@ async function EntryPage({ r, rest, via, zoom }: { r: Entry; rest: string[]; via
       manage={manage}
       afterUnpublish={unnamed ? "/dashboard/unlisted" : collectionPath(c.slug)}
       pdf={pdfOffer(c, entry, { path, source: unnamed ? "" : c.name, access, updatedAt: pub.updatedAt, author: byline?.label })}
+      width={pageWidthOf(c, entry)}
     />
   );
 }

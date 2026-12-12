@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { collection, collectionEntry, type EntryListing, graph, publication, type ViewsMode } from "@/db/schema";
+import { collection, collectionEntry, type EntryListing, graph, type PageWidth, publication, type ViewsMode } from "@/db/schema";
 import { discoverBlocked } from "@/lib/dashboard-filters";
 import { canManageEntry, collectionsOf } from "./collections";
 import { canManage, graphsOf } from "./graph-access";
@@ -22,6 +22,8 @@ export type ContainerDefaults = {
   showViewCountries: boolean;
   /** Offers Download PDF on pages that don't choose for themselves (lib/pdf.ts). */
   pdfDownload: boolean;
+  /** How wide pages run that don't choose for themselves (lib/page-width.ts). */
+  pageWidth: PageWidth;
   /** Why roam.pub search skips every page here, whatever the page chooses, if it does. */
   searchBlocked?: string;
   /** Its Listed pages may show in roam.pub search (Discoverable ones always do). */
@@ -136,6 +138,7 @@ export async function manageDataFor(userId: string, publicationIds: string[]): P
           views: entry.views,
           showViewCountries: entry.showViewCountries,
           pdfDownload: entry.pdfDownload,
+          pageWidth: entry.pageWidth,
           listing: entry.listing,
           encrypted: pub.encrypted,
         },
@@ -149,6 +152,7 @@ export async function manageDataFor(userId: string, publicationIds: string[]): P
           views: c.views,
           showViewCountries: c.showViewCountries,
           pdfDownload: c.pdfDownload,
+          pageWidth: c.pageWidth,
           searchBlocked: searchBlocked(c.name, c),
           searchListed: c.searchListed,
           discoverBlocked: c.suspendedAt
@@ -189,6 +193,7 @@ export async function manageDataFor(userId: string, publicationIds: string[]): P
           views: pub.views,
           showViewCountries: pub.showViewCountries,
           pdfDownload: pub.pdfDownload,
+          pageWidth: pub.pageWidth,
           encrypted: pub.encrypted,
         },
         container: {
@@ -200,6 +205,7 @@ export async function manageDataFor(userId: string, publicationIds: string[]): P
           views: g.views,
           showViewCountries: g.showViewCountries,
           pdfDownload: g.pdfDownload,
+          pageWidth: g.pageWidth,
           searchBlocked: searchBlocked(g.name, g),
           searchListed: g.searchListed,
         },
