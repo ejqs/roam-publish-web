@@ -6,7 +6,7 @@ for the people who use the site. Add a bullet with each pull request that change
 tests, refactors and internal tooling. Start each bullet with its kind: **Breaking:**, **New:**, **Improved:** or
 **Fixed:**.
 
-## 0.31.0 (2026-12-11)
+## 0.31.0 (2026-12-12)
 
 ### Published pages
 - New: **Page width.** Choose Standard, Wide or Full for a page's text, so code blocks and tables get more room. Set
