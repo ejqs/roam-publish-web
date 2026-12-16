@@ -6,6 +6,13 @@ for the people who use the site. Add a bullet with each pull request that change
 tests, refactors and internal tooling. Start each bullet with its kind: **Breaking:**, **New:**, **Improved:** or
 **Fixed:**.
 
+## 0.31.1 (2026-12-16)
+
+### Published pages
+- Fixed: Link previews (the image chat apps and social feeds show for a shared link) draw accented and non-Latin
+  letters such as Č, ů, Ł, Cyrillic and Greek in the same bold font as the rest of the title, instead of a thinner
+  fallback font.
+
 ## 0.31.0 (2026-12-12)
 
 ### Published pages
