@@ -20,13 +20,20 @@ const RULE = "#dce0e5";
 const EDGE = "#c5cbd3";
 
 const SUBSETS = ["latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "vietnamese", "devanagari"];
+/**
+ * Each subset file gets its own family name: the renderer keeps one font per family and weight, so
+ * subsets sharing one name would hide all but the first (Latin), and letters like Č or ů would fall
+ * back to another weight. The card lists every family, so a letter comes from the first that has it.
+ */
+const family = (subset: string) => `Noto Sans ${subset}`;
+const FONT_FAMILY = SUBSETS.map(family).join(", ");
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: "normal" }[]> | null = null;
 function loadFonts() {
   fonts ??= Promise.all(
     SUBSETS.flatMap((subset) =>
       ([400, 700] as const).map(async (weight) => ({
-        name: "Noto Sans",
+        name: family(subset),
         data: await readFile(
           join(process.cwd(), "node_modules/@fontsource/noto-sans/files", `noto-sans-${subset}-${weight}-normal.woff`),
         ),
@@ -68,7 +75,7 @@ export async function renderCard(card: PreviewCard, cacheControl: string) {
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", background: "#ffffff", color: INK, fontFamily: "Noto Sans" }}>
+    <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", background: "#ffffff", color: INK, fontFamily: FONT_FAMILY }}>
       {children}
     </div>
   );
