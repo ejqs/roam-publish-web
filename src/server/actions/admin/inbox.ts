@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { inboxReply } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 import { sendEmail } from "@/lib/email";
-import { inboxClient, quoteText, replyAddress, replySubject, textToHtml } from "@/lib/inbox";
+import { inbox, quoteText, replyAddress, replySubject, textToHtml } from "@/lib/inbox";
 import { withAction } from "@/lib/telemetry";
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -19,7 +19,8 @@ const Input = z.object({
 
 /**
  * Answers a received email. Who it goes to and its subject come from the email itself, fetched again
- * here, never from the form. It threads under the original in the sender's mail app.
+ * here, never from the form, and only for email addressed to this app's domains (`inbox.get`). It threads
+ * under the original in the sender's mail app.
  */
 export async function replyToInboxEmail(_prev: ActionState, formData: FormData): Promise<ActionState> {
   return withAction("admin.replyToInboxEmail", async () => {
@@ -27,7 +28,7 @@ export async function replyToInboxEmail(_prev: ActionState, formData: FormData):
     const parsed = Input.safeParse({ emailId: formData.get("emailId"), body: formData.get("body") ?? "" });
     if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
-    const original = await inboxClient.get(parsed.data.emailId);
+    const original = await inbox.get(parsed.data.emailId);
     if (!original.ok) return { ok: false, message: `Couldn't load that email: ${original.error}` };
     const e = original.data;
     const to = replyAddress(e);

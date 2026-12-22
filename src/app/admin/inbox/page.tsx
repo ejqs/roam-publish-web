@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { db } from "@/db";
 import { inboxReply } from "@/db/schema";
 import { requireAdminPage } from "@/lib/admin";
-import { inboxClient, parseAddress } from "@/lib/inbox";
+import { type InboxCursor, inbox, parseAddress } from "@/lib/inbox";
 import { param, STACKED_TABLE } from "../ui";
 import { AdminTime } from "../admin-time";
 
@@ -18,7 +18,7 @@ export default async function AdminInboxPage(props: PageProps<"/admin/inbox">) {
   const sp = await props.searchParams;
   const after = param(sp.after);
   const before = param(sp.before);
-  const res = await inboxClient.list({ after: after || undefined, before: before || undefined });
+  const res = await inbox.list(before ? { before } : after ? { after } : {});
 
   if (!res.ok)
     return (
@@ -30,7 +30,7 @@ export default async function AdminInboxPage(props: PageProps<"/admin/inbox">) {
       </Empty>
     );
 
-  const { emails, hasMore } = res.data;
+  const { emails } = res.data;
   const replied = new Set(
     emails.length
       ? (
@@ -41,20 +41,26 @@ export default async function AdminInboxPage(props: PageProps<"/admin/inbox">) {
         ).map((r) => r.emailId)
       : [],
   );
-  // Resend pages newest first: "Newer" goes before the first row, "Older" after the last.
-  const paged = !!(after || before);
-  const newer = paged && emails.length ? `/admin/inbox?before=${encodeURIComponent(emails[0].id)}` : null;
-  const older =
-    (before || hasMore) && emails.length ? `/admin/inbox?after=${encodeURIComponent(emails[emails.length - 1].id)}` : null;
+  // The cursors come from the last email the inbox scanned, not the last one shown, so paging never skips or
+  // repeats an email (other domains' mail is left out).
+  const newer = pageHref(res.data.newer);
+  const older = pageHref(res.data.older);
 
   return (
     <div className="flex flex-col gap-4">
       {emails.length === 0 ? (
         <Empty className="border">
-          <EmptyHeader>
-            <EmptyTitle>No emails</EmptyTitle>
-            <EmptyDescription>Emails sent to the domain, such as replies to moderation notices, show up here.</EmptyDescription>
-          </EmptyHeader>
+          {newer || older ? (
+            <EmptyHeader>
+              <EmptyTitle>No emails here</EmptyTitle>
+              <EmptyDescription>None of the mail in this stretch was sent to this site. Use Newer or Older to keep looking.</EmptyDescription>
+            </EmptyHeader>
+          ) : (
+            <EmptyHeader>
+              <EmptyTitle>No emails</EmptyTitle>
+              <EmptyDescription>Emails sent to the domain, such as replies to moderation notices, show up here.</EmptyDescription>
+            </EmptyHeader>
+          )}
         </Empty>
       ) : (
         <Table className={STACKED_TABLE}>
@@ -118,4 +124,11 @@ export default async function AdminInboxPage(props: PageProps<"/admin/inbox">) {
       )}
     </div>
   );
+}
+
+function pageHref(c: InboxCursor | null) {
+  if (!c) return null;
+  if (c.before) return `/admin/inbox?before=${encodeURIComponent(c.before)}`;
+  if (c.after) return `/admin/inbox?after=${encodeURIComponent(c.after)}`;
+  return "/admin/inbox";
 }
