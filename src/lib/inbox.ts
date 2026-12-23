@@ -22,7 +22,8 @@ export const INBOX_SCAN_SIZE = 100;
 /** Resend requests one page load may make while filling a page; the page ends early past this. */
 export const INBOX_MAX_REQUESTS = 5;
 const NOT_CONFIGURED = "Email isn't set up here: RESEND_API_KEY is missing.";
-const NO_DOMAINS = "The inbox doesn't know this app's email domain. Set INBOX_DOMAINS (such as roam.pub) or EMAIL_FROM.";
+const NO_DOMAINS =
+  "The inbox doesn't know this app's email domain. Set INBOX_DOMAINS to its domains (such as roam.pub), or set EMAIL_FROM.";
 const NOT_FOUND = "Not found";
 
 /** Resend's receiving API, unfiltered. Swappable so the tests can stand in for it. */
@@ -68,14 +69,15 @@ export function addressDomain(raw: string): string {
 
 /**
  * This app's email domains: `INBOX_DOMAINS` (comma-separated) when set, else the domain of `EMAIL_FROM`.
- * Empty when neither gives one, and then the inbox shows nothing.
+ * Empty when neither gives one, and then the inbox shows nothing. An `INBOX_DOMAINS` with entries but no valid
+ * domain (a typo) is empty too, rather than falling back to `EMAIL_FROM`.
  */
 export function inboxDomains(env: Record<string, string | undefined> = process.env): string[] {
-  const listed = (env.INBOX_DOMAINS ?? "")
+  const entries = (env.INBOX_DOMAINS ?? "")
     .split(",")
     .map((d) => d.trim().toLowerCase().replace(/^@/, "").replace(/\.$/, ""))
-    .filter((d) => DOMAIN.test(d));
-  if (listed.length) return [...new Set(listed)];
+    .filter(Boolean);
+  if (entries.length) return [...new Set(entries.filter((d) => DOMAIN.test(d)))];
   const from = env.EMAIL_FROM ? addressDomain(env.EMAIL_FROM) : "";
   return DOMAIN.test(from) ? [from] : [];
 }

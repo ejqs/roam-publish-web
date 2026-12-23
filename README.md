@@ -31,7 +31,7 @@ receiving must be turned on for the domain in Resend); replies go out from `EMAI
 their Reply-To, and are logged in the `inbox_reply` table. A Resend account can receive for several domains, so the
 inbox shows, opens, answers and downloads attachments only for email with a recipient (To, Cc, Bcc or the envelope
 recipient) at one of `INBOX_DOMAINS` (comma-separated, such as `roam.pub`), or at `EMAIL_FROM`'s domain when that isn't
-set. With neither, the inbox shows an error and no email. The domain must match exactly: `notroam.pub` and
+set. With neither, or an `INBOX_DOMAINS` with no valid domain, the inbox shows an error and no email. The domain must match exactly: `notroam.pub` and
 `roam.pub.example.com` aren't `roam.pub`, and neither is a subdomain unless it's listed.
 
 ## Tests

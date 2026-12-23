@@ -82,6 +82,10 @@ describe("which domains are this app's", () => {
     expect(inboxDomains({})).toEqual([]);
     expect(inboxDomains({ INBOX_DOMAINS: " , ", EMAIL_FROM: "Roam Publish" })).toEqual([]);
   });
+  test("an INBOX_DOMAINS with no valid domain is none, not EMAIL_FROM's", () => {
+    expect(inboxDomains({ INBOX_DOMAINS: "roam pub, https://roam.pub/", EMAIL_FROM: "noreply@fiej.app" })).toEqual([]);
+    expect(inboxDomains({ INBOX_DOMAINS: " , ", EMAIL_FROM: "noreply@roam.pub" })).toEqual(["roam.pub"]);
+  });
 });
 
 describe("whether an email is this app's", () => {
@@ -195,6 +199,16 @@ describe("the inbox list", () => {
     expect(res.ok).toBe(false);
     expect(!res.ok && res.error).toContain("INBOX_DOMAINS");
     expect(calls).toHaveLength(0);
+  });
+
+  test("refuses to show anything when INBOX_DOMAINS has no valid domain, even with EMAIL_FROM set", async () => {
+    process.env.INBOX_DOMAINS = "roam,pub";
+    process.env.EMAIL_FROM = "Roam Publish <noreply@roam.pub>";
+    const calls = mailbox([summary("a", 0, ["mod@roam.pub"])]);
+    const res = await inbox.list();
+    expect(!res.ok && res.error).toContain("INBOX_DOMAINS");
+    expect(calls).toHaveLength(0);
+    expect((await inbox.get("a")).ok).toBe(false);
   });
 
   test("EMAIL_FROM's domain is used when INBOX_DOMAINS isn't set", async () => {
