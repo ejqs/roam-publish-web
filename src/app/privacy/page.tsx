@@ -69,6 +69,9 @@ const outline = [
       "The website uses [Umami](https://umami.is) (Umami Cloud) for aggregate statistics: page views, referrers, browsers, devices, countries and page load speed (Core Web Vitals). It sets no cookies and doesn't track you across sites.",
     ),
     block(
+      "It is moving from Umami to [PostHog](https://posthog.com) (PostHog Cloud, on servers in the EU), and uses both during the move. PostHog gets the same kinds of statistics, also without cookies or browser storage. It isn't sent page titles, and clicks and screens aren't recorded.",
+    ),
+    block(
       "Published pages can show their view count and readers' countries, from these numbers plus signed-in readers. Countries with fewer than 3 views are grouped together. Page owners can hide view counts or turn them off.",
     ),
     block("The Roam extension has no analytics."),
@@ -96,12 +99,12 @@ const outline = [
       "[Resend](https://resend.com) sends account emails (log in links, invites, moderation notices). " +
         "Emails you send to roam.pub, such as a reply to one of those, are kept by Resend and read by roam.pub's admins, who may write back.",
     ),
-    block("Umami runs the analytics above."),
+    block("Umami and PostHog run the analytics above."),
     block("[Roam Research](https://roamresearch.com) receives the blocks roam.pub appends to your graph with your token."),
     block(
       "Images, videos and embeds on published pages, such as YouTube (in its privacy-enhanced mode), Vimeo, Loom, or wherever an author's images are stored, load straight from those sites. They see your IP address and browser, under their own privacy policies.",
     ),
-    block("Resend and Umami may handle data in other countries, including the United States."),
+    block("Resend, Umami and PostHog may handle data in other countries, including the United States."),
     block(
       "Beyond these, data is only handed over when the law requires it, such as a valid court order. Where the law allows, you'll be told first.",
     ),
