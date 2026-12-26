@@ -28,7 +28,11 @@ const EMAIL: InboxEmail = {
   attachments: [],
 };
 
+/** Another product's mail on the same Resend account. */
+const OTHER: InboxEmail = { ...EMAIL, id: "em_other", to: ["hello@fiej.app"], received_for: ["hello@fiej.app"] };
+
 const realGet = inboxClient.get;
+const realDomains = process.env.INBOX_DOMAINS;
 let admin: TestUser;
 
 function form(fields: Record<string, string>) {
@@ -43,10 +47,16 @@ beforeEach(async () => {
   admin = await makeUser();
   await db.update(user).set({ role: "admin" }).where(eq(user.id, admin.id));
   request.emails = []; // sign-up verification
-  inboxClient.get = async (id) => (id === EMAIL.id ? { ok: true, data: EMAIL } : { ok: false, error: "Not found" });
+  process.env.INBOX_DOMAINS = "roam.pub";
+  inboxClient.get = async (id) => {
+    const e = [EMAIL, OTHER].find((x) => x.id === id);
+    return e ? { ok: true, data: e } : { ok: false, error: "Not found" };
+  };
 });
 afterEach(() => {
   inboxClient.get = realGet;
+  if (realDomains === undefined) delete process.env.INBOX_DOMAINS;
+  else process.env.INBOX_DOMAINS = realDomains;
 });
 
 describe("admin inbox replies", () => {
@@ -85,5 +95,15 @@ describe("admin inbox replies", () => {
     });
     expect((await replyToInboxEmail(null, form({ emailId: "nope", body: "hi" })))?.ok).toBe(false);
     expect(request.emails).toHaveLength(0);
+  });
+
+  test("are refused for another domain's email on the same Resend account", async () => {
+    actAs(admin);
+    expect(await replyToInboxEmail(null, form({ emailId: "em_other", body: "hi" }))).toEqual({
+      ok: false,
+      message: "Couldn't load that email: Not found",
+    });
+    expect(request.emails).toHaveLength(0);
+    expect(await db.select().from(inboxReply)).toHaveLength(0);
   });
 });

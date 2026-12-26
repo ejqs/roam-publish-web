@@ -6,6 +6,12 @@ for the people who use the site. Add a bullet with each pull request that change
 tests, refactors and internal tooling. Start each bullet with its kind: **Breaking:**, **New:**, **Improved:** or
 **Fixed:**.
 
+## 0.31.2 (2026-12-26)
+
+### Site
+- Improved: The Privacy policy covers PostHog, which roam.pub is moving its site statistics to from Umami. It sets no
+  cookies, and page titles and clicks aren't sent to it.
+
 ## 0.31.1 (2026-12-16)
 
 ### Published pages

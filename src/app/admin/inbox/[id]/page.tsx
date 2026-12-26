@@ -6,7 +6,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 import { db } from "@/db";
 import { inboxReply, user } from "@/db/schema";
 import { requireAdminPage } from "@/lib/admin";
-import { emailFrameDoc, inboxClient, parseAddress, replyAddress } from "@/lib/inbox";
+import { emailFrameDoc, inbox, parseAddress, replyAddress } from "@/lib/inbox";
 import { param } from "../../ui";
 import { ReplyForm } from "./reply-form";
 import { AdminTime } from "../../admin-time";
@@ -19,7 +19,7 @@ export default async function AdminInboxEmailPage(props: PageProps<"/admin/inbox
   await requireAdminPage("/admin/inbox");
   const { id } = await props.params;
   const view = param((await props.searchParams).view) === "html" ? "html" : "text";
-  const res = await inboxClient.get(id);
+  const res = await inbox.get(id);
   if (!res.ok) {
     if (/not.?found/i.test(res.error)) notFound();
     return (

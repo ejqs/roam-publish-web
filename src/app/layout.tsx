@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Analytics } from "@/components/analytics";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -32,6 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             data-performance="true"
             strategy="afterInteractive"
           />
+        )}
+        {process.env.NODE_ENV === "production" && process.env.POSTHOG_TOKEN && (
+          <Analytics token={process.env.POSTHOG_TOKEN} host={process.env.POSTHOG_HOST || "https://eu.i.posthog.com"} />
         )}
       </body>
     </html>
